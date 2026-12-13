@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoDoxxer — Global Acoustic Aircraft Geolocation</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>VideoDoxxer</h1>
+      <span class="badge">GLOBAL • FREE • OSINT</span>
+    </div>
+    <p class="subtitle">Passive acoustic aircraft Doppler geolocation via adsb.lol + AWS Terrarium DEM + OpenStreetMap</p>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Ingest, Spectrogram & Events -->
+    <section class="panel left-panel">
+      <div class="card">
+        <h2>1. Audio / Video Input (All Formats)</h2>
+        <div class="input-row">
+          <input type="file" id="fileInput" />
+          <input type="text" id="urlInput" placeholder="...or paste video URL (YouTube, etc.)" />
+          <button id="ingestBtn" class="btn primary">Analyze Audio</button>
+        </div>
+        <div id="ingestStatus" class="status-text"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>2. Low-Frequency Spectrogram (30–650 Hz)</h2>
+          <button id="addEventBtn" class="btn small" disabled>+ Add Manual Event</button>
+        </div>
+        <div class="spec-wrap">
+          <canvas id="specCanvas" width="760" height="280"></canvas>
+          <div id="specTooltip" class="tooltip hidden"></div>
+        </div>
+        <div id="eventsList" class="events-list">
+          <p class="muted">Upload or link a recording to auto-detect propeller Doppler curves.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Search Config & Map Results -->
+    <section class="panel right-panel">
+      <div class="card">
+        <h2>3. Search Scope</h2>
+        <div class="form-grid">
+          <label>
+            Date (UTC) *
+            <input type="date" id="dateInput" required />
+          </label>
+          <label>
+            Scope Mode
+            <select id="scopeMode">
+              <option value="global" selected>Entire World (Global Corridors)</option>
+              <option value="bbox">Custom Region (Bounding Box)</option>
+            </select>
+          </label>
+          <label>
+            UTC Start Window (optional)
+            <input type="text" id="timeStartInput" placeholder="HH:MM:SS (e.g. 14:00:00)" />
+          </label>
+          <label>
+            UTC End Window (optional)
+            <input type="text" id="timeEndInput" placeholder="HH:MM:SS (e.g. 16:00:00)" />
+          </label>
+        </div>
+
+        <div id="bboxFields" class="bbox-grid hidden">
+          <input type="number" step="0.01" id="minLat" placeholder="Min Lat" />
+          <input type="number" step="0.01" id="maxLat" placeholder="Max Lat" />
+          <input type="number" step="0.01" id="minLon" placeholder="Min Lon" />
+          <input type="number" step="0.01" id="maxLon" placeholder="Max Lon" />
+          <button id="useMapBboxBtn" class="btn small" type="button">Use Current Map View</button>
+        </div>
+
+        <div class="toggles">
+          <label><input type="checkbox" id="useMetadata" checked /> Pull Date/Time from Video Metadata</label>
+          <label><input type="checkbox" id="useDem" checked /> Global DEM (AWS Terrarium)</label>
+          <label><input type="checkbox" id="useWeather" checked /> Wind/Temp (Open-Meteo)</label>
+          <label><input type="checkbox" id="useSilence" checked /> Silence Constraint</label>
+          <label><input type="checkbox" id="propOnly" checked /> Propeller/Turboprop Only</label>
+        </div>
+
+        <button id="searchBtn" class="btn accent full" disabled>Run Geolocation Search</button>
+        <pre id="jobLogs" class="logs hidden"></pre>
+      </div>
+
+      <div class="card map-card">
+        <h2>4. Candidate Locations & Heatmap</h2>
+        <div id="map"></div>
+        <div id="resultsList" class="results-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
