@@ -81,8 +81,26 @@ def resolve_adsb_release_assets(date_utc: str) -> list[str]:
                 )
                 if tar_urls:
                     return tar_urls
+
+        # Check latest available release to give a helpful message (e.g. for today's date)
+        latest_hint = ""
+        try:
+            r_list = client.get(
+                f"https://api.github.com/repos/{repo}/releases?per_page=3", headers=headers
+            )
+            if r_list.status_code == 200 and r_list.json():
+                latest_tag = r_list.json()[0].get("tag_name", "")
+                if latest_tag.startswith("v"):
+                    latest_date = latest_tag[1:11].replace(".", "-")
+                    latest_hint = (
+                        f" Daily archives are published after the UTC day ends; "
+                        f"latest available date in {repo} is {latest_date}."
+                    )
+        except Exception:
+            pass
+
     raise RuntimeError(
-        f"Could not find adsb.lol globe_history release for {date_utc} in {repo}."
+        f"Could not find adsb.lol globe_history release for {date_utc} in {repo}.{latest_hint}"
     )
 
 
